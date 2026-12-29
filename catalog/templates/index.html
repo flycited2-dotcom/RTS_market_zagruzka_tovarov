@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="application-name" content="tenderdata-catalog">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf" content="{{token}}">
+<title>РТС · Каталог продаж</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/main.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#72e0ba"/><path d="M7 10l9-4 9 4-9 4zm0 4 7.5 3.4v9L7 22.5zm18 0-7.5 3.4v9l7.5-3.9z" fill="#102d3a"/></svg>Каталог продаж</div>
+<nav><button data-tab="all">Каталог</button><button data-tab="picked">Подборка <b id="navcount"></b></button><button data-tab="history">Прайсы</button><button data-tab="files">Выгрузки</button></nav>
+<button id="edit" class="quiet">Настройки</button></div></header>
+<main class="wrap">
+<div class="bar source"><label>Источник <select id="sources"></select></label><span id="stamp"></span><span class="local">Только на этом компьютере</span></div>
+<div class="bar hero"><div><h1 id="title">Каталог продаж</h1><p id="subtitle"></p></div><div class="actions">
+<button id="upload">↑ Загрузить прайс</button><select id="zone" aria-label="Регион выгрузки"><option value="crimea">Крым и Севастополь</option><option value="south">Запорожская и Херсонская обл.</option></select><button id="generate" class="primary">Сформировать YML</button></div></div>
+<div id="alert" role="alert" hidden></div>
+<div id="empty" class="panel" hidden><h2>Подключите первый прайс</h2><p>Загрузите Excel или CSV с артикулами, названиями, наличием и закупочными ценами.</p></div>
+<section id="dashboard" hidden>
+<div class="stats">
+<button id="total" class="metric"><span>Весь ассортимент</span><strong>—</strong><small>В исходном прайсе</small></button>
+<button id="chosen" class="metric"><span>В подборке</span><strong>—</strong><small>Выбранные артикулы</small></button>
+<button id="eligible" class="metric"><span>Войдут в YML</span><strong>—</strong><small>Есть цена и наличие</small></button>
+<button id="issues" class="metric"><span>На проверке</span><strong>—</strong><small>Во всём каталоге</small></button>
+</div>
+<div class="bar" id="reconcile" hidden><div id="checked"></div><button id="compare">Сверить с сайтом</button><button id="review">Скачать сверку цен</button></div>
+<div id="listing" class="panel">
+<div class="tools">
+<input type="search" id="q" placeholder="Поиск по названию, бренду, артикулу…" aria-label="Поиск">
+<select id="section" aria-label="Группа"></select>
+<select id="stars" aria-label="Наличие"><option value="">Любой остаток</option><option value="1">От * и выше</option><option value="2">От ** и выше</option><option value="3">Только ***</option></select>
+<select id="status" aria-label="Статус"></select>
+<select id="sort" aria-label="Сортировка"><option value="line">Как в прайсе</option><option value="price">Сначала дешевле</option><option value="expensive">Сначала дороже</option></select>
+<button id="reset">Сбросить</button>
+</div>
+<div class="chips" id="presets"></div>
+<div class="bar summary"><span id="found"></span><span id="rule"></span>
+<select id="size" aria-label="Фильтр габаритов"><option value="">Все габариты</option><option value="unknown">Без размера</option><option value="compact">Компактный</option><option value="medium">Средний</option><option value="large">Крупный</option></select>
+<select id="batchSize" aria-label="Габарит всей страницы"><option value="">Габарит для страницы…</option><option value="compact">Компактный</option><option value="medium">Средний</option><option value="large">Крупный</option></select><button id="bulk"></button></div>
+<div id="missing" hidden></div>
+<div class="scroll"><table><thead><tr><th>Товар и артикул</th><th>Наличие</th><th class="num">Закупка</th><th class="num" id="baseCol">Крым и Сев.</th><th>Доставка</th><th class="num" id="southCol">Зап. и Херс.</th><th class="end">Подборка</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="bar pager"><button id="back">← Назад</button><span id="pages"></span><button id="next">Далее →</button></div>
+</div></section>
+<div id="archive" hidden></div>
+<footer>РТС-маркет · <a target="_blank" rel="noopener noreferrer" href="https://help.rts-tender.ru/articles/list?id=1265">Порядок размещения ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://market.rts-tender.ru/my/price_lists/add">Кабинет продавца ↗</a></footer>
+</main>
+<dialog id="settings"><form id="settingsForm">
+<h2>Настройки источника</h2><p id="settingsName"></p>
+<div class="fields">
+<label>Название магазина<input id="shop" maxlength="100"></label>
+<label>Продавец для YML<input id="company" maxlength="220"></label>
+<label>Сайт<input type="url" id="url" placeholder="https://"></label>
+<label>Примечание по доставке<input id="region" placeholder="Для внутренней сверки"></label>
+<label>Наценка, %<input id="markup" type="number" step="0.01" min="0" max="1000" placeholder="Не задана"></label>
+<label>Расходы на единицу, ₽<input required id="overhead" type="number" min="0" step="0.01"></label>
+</div>
+<p>Цена = (закупка + расходы) × (1 + наценка / 100). Округление до рубля. Включайте только расходы, которых ещё нет в закупке. Налоги отдельно не начисляются.</p>
+<h3>Доставка за единицу, ₽</h3>
+<p>Крым и Севастополь включены в базовую цену. Для Запорожской и Херсонской областей прибавляем тариф после округления цены.</p>
+<div class="shipping"><label>Компактный<input required id="compact" type="number" step="1" min="0"></label><label>Средний<input required id="medium" type="number" step="1" min="0"></label><label>Крупный<input required id="large" type="number" step="1" min="0"></label></div>
+<label>Какие отметки считать наличием<select id="starRule"><option value="0">Звёздочки требуют проверки</option><option value="1">Все звёздочки</option><option value="2">Только ** и ***</option><option value="3">Только ***</option></select></label>
+<details><summary>Наценки по группам</summary><p>Пустые поля наследуют общую наценку.</p><div id="margins"></div></details>
+<div class="buttons"><button type="button" class="cancel">Отмена</button><button class="primary">Сохранить</button></div></form></dialog>
+<dialog id="uploader"><form id="uploadForm">
+<h2>Загрузка прайса</h2><p>Новая версия целиком заменит активный ассортимент выбранного источника. Прежняя версия останется в разделе «Прайсы».</p>
+<label>Источник<select id="uploadSource"></select></label><label id="newName">Название нового источника<input id="sourceName" maxlength="80"></label>
+<label>Файл XLSX, XLS или CSV до 64 МБ<input type="file" id="file" accept=".xlsx,.xls,.csv" required></label>
+<p>Первый лист. Обязательные столбцы — Артикул, Наименование, Наличие, Закупка или Цена безнал + ГД. Для выгрузки нужна также Группа1 или Категория. Цены в рублях.</p>
+<div class="buttons"><button type="button" class="cancel">Отмена</button><button class="primary">Загрузить</button></div></form></dialog>
+<dialog id="confirm"><form id="confirmForm"><h2 id="confirmTitle"></h2><div id="message"></div><div class="buttons"><button type="button" class="cancel">Отмена</button><button class="primary" id="proceed">Продолжить</button></div></form></dialog>
+<div id="notice" role="status" hidden></div>
+</body></html>

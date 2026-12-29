@@ -9,3 +9,6 @@ __pycache__/
 *.egg-info/
 photos.yml
 brinex.yml
+.catalog-venv/
+catalog-data/
+catalog/pilot.txt
